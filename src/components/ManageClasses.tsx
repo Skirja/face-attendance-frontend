@@ -14,6 +14,8 @@ const ManageClasses: React.FC = () => {
     const [loading, setLoading] = useState(false)
     const [deleteId, setDeleteId] = useState<number | null>(null)
     const [deleteLoading, setDeleteLoading] = useState(false)
+    const [query, setQuery] = useState('')
+    const [showAll, setShowAll] = useState(false)
 
     const load = async () => {
         setLoading(true)
@@ -92,6 +94,10 @@ const ManageClasses: React.FC = () => {
             </div>
 
             <div className="bg-white shadow rounded-lg overflow-x-auto">
+                <div className="px-6 py-3 flex items-center justify-between">
+                    <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari kelas..." className="border rounded px-3 py-1 text-sm w-1/2" />
+                    <div className="text-sm text-gray-500">Menampilkan {Math.min(classes.length, 7)} dari {classes.length} kelas</div>
+                </div>
                 <table className="min-w-full divide-y">
                     <thead className="bg-gray-50">
                         <tr>
@@ -104,7 +110,7 @@ const ManageClasses: React.FC = () => {
                         {loading && (
                             <tr><td colSpan={3} className="px-6 py-4 text-sm text-gray-500">Loading...</td></tr>
                         )}
-                        {classes.map(c => (
+                        {classes.filter(c => c.name.toLowerCase().includes(query.trim().toLowerCase()) || String(c.id) === query.trim()).slice(0, showAll ? undefined : 7).map(c => (
                             <tr key={c.id}>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                     <div className="text-sm font-medium text-gray-800">{c.name}</div>
@@ -124,6 +130,11 @@ const ManageClasses: React.FC = () => {
                     </tbody>
                 </table>
             </div>
+            {classes.filter(c => c.name.toLowerCase().includes(query.trim().toLowerCase()) || String(c.id) === query.trim()).length > 7 && (
+                <div className="mt-3 text-center">
+                    <button onClick={() => setShowAll(s => !s)} className="text-sm text-blue-600 hover:underline">{showAll ? 'See less' : 'See more'}</button>
+                </div>
+            )}
             <DeleteConfirm open={!!deleteId} title="Hapus Kelas" message="Hapus kelas ini? Semua siswa akan tetap tersimpan, tetapi pastikan Anda yakin." loading={deleteLoading} onConfirm={() => doDelete(deleteId ?? undefined)} onClose={() => setDeleteId(null)} />
             {showModal && (
                 <div className="fixed inset-0 flex items-center justify-center z-50">

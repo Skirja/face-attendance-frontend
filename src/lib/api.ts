@@ -92,4 +92,13 @@ export async function deleteStudent(classId: number, studentId: number) {
     return res.json()
 }
 
-export default { postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, createClass, deleteClass, createStudent, deleteStudent };
+export async function updateStudent(classId: number, studentId: number, name: string) {
+    const res = await fetch(`${API_URL}/api/users/classes/${classId}/students/${studentId}`, {
+        method: 'PUT',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify({ name }),
+    })
+    return res.json()
+}
+
+export default { postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, createClass, deleteClass, updateClass, createStudent, deleteStudent, updateStudent };
