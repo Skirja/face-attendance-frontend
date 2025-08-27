@@ -1,34 +1,28 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import React, { useState } from 'react'
 import './App.css'
+import { AuthProvider } from './lib/auth'
+import Register from './pages/Register'
+import Attendance from './pages/Attendance'
 
-function App() {
-  const [count, setCount] = useState(0)
+const App: React.FC = () => {
+  const [route, setRoute] = useState<'home' | 'register' | 'attendance'>('home');
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <AuthProvider>
+      <div style={{ padding: 16 }}>
+        <nav style={{ display: 'flex', gap: 8 }}>
+          <button onClick={() => setRoute('home')}>Home</button>
+          <button onClick={() => setRoute('register')}>Register</button>
+          <button onClick={() => setRoute('attendance')}>Attendance</button>
+        </nav>
+
+        <main style={{ marginTop: 16 }}>
+          {route === 'home' && <div><h1>Face Attendance (demo)</h1><p>Use the navigation to open Register or Attendance pages.</p></div>}
+          {route === 'register' && <Register />}
+          {route === 'attendance' && <Attendance />}
+        </main>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    </AuthProvider>
   )
 }
 
