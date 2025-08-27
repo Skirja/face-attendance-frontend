@@ -1,26 +1,40 @@
 const API_URL = import.meta.env.VITE_API_URL || import.meta.env.REACT_APP_API_URL || '';
+const FRONTEND_TOKEN = import.meta.env.VITE_FRONTEND_TOKEN || import.meta.env.REACT_APP_FRONTEND_TOKEN || '';
+const JWT_KEY = import.meta.env.VITE_JWT_STORAGE_KEY || 'jwt_token';
 
-export async function postRegister(formData: FormData, token?: string) {
+function buildHeaders(extra?: Record<string, string>) {
+    const headers: Record<string, string> = { ...(extra || {}) };
+    if (FRONTEND_TOKEN) headers['X-FRONTEND-TOKEN'] = FRONTEND_TOKEN;
+    try {
+        const jwt = localStorage.getItem(JWT_KEY);
+        if (jwt) headers['Authorization'] = `Bearer ${jwt}`;
+    } catch {
+        // ignore
+    }
+    return headers;
+}
+
+export async function postRegister(formData: FormData) {
     const res = await fetch(`${API_URL}/api/users/register`, {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        headers: buildHeaders(),
         body: formData,
     });
     return res.json();
 }
 
-export async function postVerify(formData: FormData, token?: string) {
+export async function postVerify(formData: FormData) {
     const res = await fetch(`${API_URL}/api/attendance/verify`, {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        headers: buildHeaders(),
         body: formData,
     });
     return res.json();
 }
 
-export async function fetchUsers(token?: string) {
+export async function fetchUsers() {
     const res = await fetch(`${API_URL}/api/users`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        headers: buildHeaders(),
     });
     return res.json();
 }

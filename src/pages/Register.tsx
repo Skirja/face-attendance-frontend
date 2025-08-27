@@ -8,7 +8,7 @@ const Register: React.FC = () => {
     const [name, setName] = useState('');
     const [employeeId, setEmployeeId] = useState('');
     const [message, setMessage] = useState<string | null>(null);
-    const { token } = useAuth();
+    useAuth();
 
     const doCaptureAndSubmit = async () => {
         const blob = await camRef.current?.capture();
@@ -18,7 +18,7 @@ const Register: React.FC = () => {
         fd.append('employee_id', employeeId);
         fd.append('image', blob, 'capture.jpg');
         try {
-            const res = await postRegister(fd, token ?? undefined);
+            const res = await postRegister(fd);
             setMessage(JSON.stringify(res));
         } catch (err: any) {
             setMessage(err?.message || 'Request failed');

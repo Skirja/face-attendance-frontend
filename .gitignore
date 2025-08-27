@@ -26,3 +26,4 @@ dist-ssr
 ai_docs
 .github
 .vscode
+.env

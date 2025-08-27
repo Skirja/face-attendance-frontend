@@ -6,7 +6,7 @@ import { useAuth } from '../lib/auth';
 const Attendance: React.FC = () => {
     const camRef = useRef<any>(null);
     const [result, setResult] = useState<any>(null);
-    const { token } = useAuth();
+    useAuth();
 
     const doVerify = async () => {
         const blob: Blob | null = await camRef.current?.capture();
@@ -14,7 +14,7 @@ const Attendance: React.FC = () => {
         const fd = new FormData();
         fd.append('image', blob, 'capture.jpg');
         try {
-            const res = await postVerify(fd, token ?? undefined);
+            const res = await postVerify(fd);
             setResult(res);
         } catch (err: any) {
             setResult({ error: err?.message || 'request failed' });
