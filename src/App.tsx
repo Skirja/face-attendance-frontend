@@ -1,27 +1,30 @@
-import React, { useState } from 'react'
+import React from 'react'
 import './App.css'
 import { AuthProvider } from './lib/auth'
 import Register from './pages/Register'
 import Attendance from './pages/Attendance'
+import Login from './pages/Login'
+import AdminDashboard from './pages/AdminDashboard'
+import ClassDetail from './pages/ClassDetail'
+import Layout from './components/Layout'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
 const App: React.FC = () => {
-  const [route, setRoute] = useState<'home' | 'register' | 'attendance'>('home');
-
   return (
     <AuthProvider>
-      <div style={{ padding: 16 }}>
-        <nav style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => setRoute('home')}>Home</button>
-          <button onClick={() => setRoute('register')}>Register</button>
-          <button onClick={() => setRoute('attendance')}>Attendance</button>
-        </nav>
-
-        <main style={{ marginTop: 16 }}>
-          {route === 'home' && <div><h1>Face Attendance (demo)</h1><p>Use the navigation to open Register or Attendance pages.</p></div>}
-          {route === 'register' && <Register />}
-          {route === 'attendance' && <Attendance />}
-        </main>
-      </div>
+      <BrowserRouter>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<div><h2>Face Attendance (demo)</h2><p>Use the top navigation to open Register, Attendance, or Admin pages.</p></div>} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/classes/:id" element={<ClassDetail />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      </BrowserRouter>
     </AuthProvider>
   )
 }

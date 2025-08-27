@@ -39,4 +39,48 @@ export async function fetchUsers() {
     return res.json();
 }
 
-export default { postRegister, postVerify, fetchUsers };
+export async function fetchClasses() {
+    const res = await fetch(`${API_URL}/api/users/classes`, { headers: buildHeaders() })
+    return res.json()
+}
+
+export async function fetchStudents(classId: number) {
+    const res = await fetch(`${API_URL}/api/users/classes/${classId}/students`, { headers: buildHeaders() })
+    return res.json()
+}
+
+export async function createClass(name: string) {
+    const res = await fetch(`${API_URL}/api/users/classes`, {
+        method: 'POST',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify({ name }),
+    })
+    return res.json()
+}
+
+export async function deleteClass(classId: number) {
+    const res = await fetch(`${API_URL}/api/users/classes/${classId}`, {
+        method: 'DELETE',
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export async function createStudent(classId: number, name: string) {
+    const res = await fetch(`${API_URL}/api/users/classes/${classId}/students`, {
+        method: 'POST',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify({ name }),
+    })
+    return res.json()
+}
+
+export async function deleteStudent(classId: number, studentId: number) {
+    const res = await fetch(`${API_URL}/api/users/classes/${classId}/students/${studentId}`, {
+        method: 'DELETE',
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export default { postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, createClass, deleteClass, createStudent, deleteStudent };
