@@ -12,6 +12,8 @@ export type CameraCaptureProps = {
     height?: number;
     fpsLimit?: number; // not fully implemented auto-scan here
     frontFacingPreferred?: boolean;
+    // When false the built-in control buttons (Take/Stop/Start) are hidden.
+    showControls?: boolean;
 };
 
 /**
@@ -22,7 +24,7 @@ export type CameraCaptureProps = {
  * - provides a file upload fallback when camera unavailable
  */
 const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>((props, ref) => {
-    const { onCapture, width = 640, height = 480, frontFacingPreferred = true } = props;
+    const { onCapture, width = 640, height = 480, frontFacingPreferred = true, showControls = true } = props;
     const videoRef = useRef<HTMLVideoElement | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -119,16 +121,18 @@ const CameraCapture = forwardRef<CameraCaptureHandle, CameraCaptureProps>((props
             ) : (
                 <div className="flex flex-col gap-3">
                     <video ref={videoRef} width={width} height={height} playsInline muted className="bg-black rounded shadow-sm" />
-                    <div className="flex gap-2">
-                        <button
-                            onClick={() => capture()}
-                            className="px-3 py-2 rounded bg-green-600 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
-                        >
-                            Take photo
-                        </button>
-                        <button onClick={() => stop()} className="px-3 py-2 rounded bg-gray-700 text-white">Stop</button>
-                        <button onClick={() => start()} className="px-3 py-2 rounded bg-blue-600 text-white">Start</button>
-                    </div>
+                    {showControls && (
+                        <div className="flex gap-2">
+                            <button
+                                onClick={() => capture()}
+                                className="px-3 py-2 rounded bg-green-600 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500"
+                            >
+                                Take photo
+                            </button>
+                            <button onClick={() => stop()} className="px-3 py-2 rounded bg-gray-700 text-white">Stop</button>
+                            <button onClick={() => start()} className="px-3 py-2 rounded bg-blue-600 text-white">Start</button>
+                        </div>
+                    )}
                 </div>
             )}
         </div>
