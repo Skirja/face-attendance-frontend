@@ -66,6 +66,15 @@ export async function deleteClass(classId: number) {
     return res.json()
 }
 
+export async function updateClass(classId: number, name: string) {
+    const res = await fetch(`${API_URL}/api/users/classes/${classId}`, {
+        method: 'PUT',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify({ name }),
+    })
+    return res.json()
+}
+
 export async function createStudent(classId: number, name: string) {
     const res = await fetch(`${API_URL}/api/users/classes/${classId}/students`, {
         method: 'POST',
