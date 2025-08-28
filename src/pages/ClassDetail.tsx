@@ -3,6 +3,21 @@ import { Link, useParams } from 'react-router-dom'
 import { fetchStudents, fetchStudentAttendance, createStudent, deleteStudent, updateStudent } from '../lib/api'
 import DeleteConfirm from '../components/DeleteConfirm'
 import EditStudentModal from '../components/EditStudentModal'
+import {
+    UserGroupIcon,
+    MagnifyingGlassIcon,
+    UserPlusIcon,
+    PencilIcon,
+    TrashIcon,
+    ChevronRightIcon,
+    ChevronDownIcon,
+    ChevronUpIcon,
+    CalendarDaysIcon,
+    ClockIcon,
+    PhotoIcon,
+    ArrowLeftIcon,
+    EyeIcon
+} from '@heroicons/react/24/outline'
 
 type Student = { id: number, name: string }
 
@@ -110,122 +125,324 @@ const ClassDetail: React.FC = () => {
     }
 
     return (
-        <div>
-            <div className="flex items-center justify-between">
-                <nav className="text-sm text-gray-500">
-                    <Link to="/admin/classes" className="hover:underline">Kelas</Link>
-                    <span className="mx-2">/</span>
-                    <span className="font-medium text-gray-800">Detail #{id}</span>
-                </nav>
-                <div className="text-sm text-gray-500">Total siswa: <span className="font-semibold text-gray-800">{students.length}</span></div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4">
-                {/* Left: list and controls */}
-                <div className="lg:col-span-2 bg-white shadow rounded p-4">
-                    <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-medium">Daftar Siswa</h3>
-                        <div className="hidden sm:flex items-center gap-2">
-                            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cari nama atau id" className="border rounded px-3 py-1 text-sm" />
+        <div className="min-h-screen">
+            <div className="max-w-7xl mx-auto p-6 space-y-6">
+                {/* Breadcrumb Navigation */}
+                <div className="flex items-center justify-between">
+                    <nav className="flex items-center space-x-2 text-sm">
+                        <Link
+                            to="/admin"
+                            className="text-gray-500 hover:text-gray-700 transition-colors duration-200"
+                        >
+                            Dashboard
+                        </Link>
+                        <ChevronRightIcon className="h-4 w-4 text-gray-400" />
+                        <Link
+                            to="/admin"
+                            className="text-gray-500 hover:text-gray-700 transition-colors duration-200"
+                        >
+                            Kelola Kelas
+                        </Link>
+                        <ChevronRightIcon className="h-4 w-4 text-gray-400" />
+                        <span className="font-semibold text-gray-900">Detail Kelas #{id}</span>
+                    </nav>
+                    <div className="flex items-center space-x-4">
+                        <div className="flex items-center space-x-2 text-sm bg-white px-3 py-1.5 rounded-lg border">
+                            <UserGroupIcon className="h-4 w-4 text-gray-500" />
+                            <span className="font-medium text-gray-900">{students.length}</span>
+                            <span className="text-gray-500">siswa</span>
                         </div>
-                    </div>
-
-                    <form onSubmit={addStudent} className="mt-4 flex flex-col sm:flex-row gap-2">
-                        <input value={newName} onChange={e => setNewName(e.target.value)} placeholder="Nama siswa baru" className="border px-3 py-2 rounded flex-1" />
-                        <button type="submit" className="px-4 py-2 rounded bg-blue-600 text-white shadow">Tambahkan</button>
-                    </form>
-
-                    <div className="mt-4">
-                        <div className="divide-y">
-                            {loading && <div className="py-6 text-center text-sm text-gray-500">Memuat siswa...</div>}
-                            {!loading && filtered.length === 0 && <div className="py-6 text-center text-sm text-gray-500">Belum ada siswa yang cocok.</div>}
-                            {filtered.slice(0, showAllStudents ? undefined : 10).map(s => (
-                                <button key={s.id} onClick={() => setSelected(s)} className={`w-full text-left py-3 px-3 rounded hover:bg-gray-50 flex items-center gap-3 ${selected?.id === s.id ? 'bg-gray-100 ring-1 ring-blue-200' : ''}`}>
-                                    <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold">{initials(s.name)}</div>
-                                    <div className="flex-1">
-                                        <div className="font-medium text-sm text-gray-900">{s.name}</div>
-                                        <div className="text-xs text-gray-500">ID: {s.id}</div>
-                                    </div>
-                                    <div className="text-sm text-gray-400">›</div>
-                                </button>
-                            ))}
-                        </div>
-                        {filtered.length > 10 && (
-                            <div className="py-3 text-center">
-                                <button onClick={() => setShowAllStudents(s => !s)} className="text-sm text-blue-600 hover:underline">{showAllStudents ? 'See less' : 'See more'}</button>
-                            </div>
-                        )}
+                        <Link
+                            to="/admin"
+                            className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 transition-colors duration-200"
+                        >
+                            <ArrowLeftIcon className="h-4 w-4 mr-2" />
+                            Kembali
+                        </Link>
                     </div>
                 </div>
 
-                {/* Right: selected student detail */}
-                <div className="bg-white shadow rounded p-4">
-                    {!selected && (
-                        <div className="py-8 text-center text-gray-500">
-                            <div className="text-2xl">Pilih siswa</div>
-                            <div className="mt-2 text-sm">Klik salah satu siswa di daftar untuk melihat detailnya di sini.</div>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Left Column: Student List */}
+                    <div className="lg:col-span-2 space-y-6">
+                        {/* Header Card */}
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                                <div className="flex items-center space-x-3">
+                                    <div className="p-3 bg-blue-100 rounded-xl">
+                                        <UserGroupIcon className="h-6 w-6 text-blue-600" />
+                                    </div>
+                                    <div>
+                                        <h1 className="text-2xl font-bold text-gray-900">Daftar Siswa</h1>
+                                        <p className="text-sm text-gray-500">Kelola siswa dalam kelas ini</p>
+                                    </div>
+                                </div>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
+                                    </div>
+                                    <input
+                                        value={query}
+                                        onChange={e => setQuery(e.target.value)}
+                                        placeholder="Cari nama atau ID siswa..."
+                                        className="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200"
+                                    />
+                                </div>
+                            </div>
                         </div>
-                    )}
-                    {selected && (
-                        <div>
-                            <div className="flex items-center gap-4">
-                                <div className="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 text-xl font-bold">{initials(selected.name)}</div>
-                                <div>
-                                    <div className="text-lg font-semibold">{selected.name}</div>
-                                    <div className="text-sm text-gray-500">ID: {selected.id}</div>
-                                </div>
-                            </div>
 
-                            <div className="mt-6 space-y-3">
-                                <button onClick={() => setEditing(selected)} className="w-full text-left px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">Edit Siswa</button>
-                                <button onClick={() => setDeleteId(selected.id)} className="w-full text-left px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700">Hapus Siswa</button>
-                                <Link to="/admin/classes" className="block text-center text-sm text-gray-600 hover:underline">Kembali ke daftar kelas</Link>
-                            </div>
-
-                            <div className="mt-6">
-                                <div className="flex items-center justify-between">
-                                    <h4 className="text-sm font-medium text-gray-700">Rekap Kehadiran</h4>
-                                    <Link to={`/admin/classes/${classId}/attendance?student=${selected?.id}`} className="text-sm text-blue-600 hover:underline">Lihat semua rekap</Link>
+                        {/* Add Student Form */}
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                            <div className="flex items-center space-x-3 mb-4">
+                                <div className="p-2 bg-green-100 rounded-lg">
+                                    <UserPlusIcon className="h-5 w-5 text-green-600" />
                                 </div>
-                                {attendanceLoading && <div className="text-sm text-gray-500 py-2">Memuat rekap...</div>}
-                                {!attendanceLoading && attendance.length === 0 && <div className="text-sm text-gray-500 py-2">Belum ada record kehadiran.</div>}
-                                {!attendanceLoading && attendance.length > 0 && (
-                                    <>
-                                        <ul className="mt-2 divide-y">
-                                            {attendance.slice(0, 3).map(a => (
-                                                <li key={a.id} className="py-2 flex items-center justify-between text-sm">
-                                                    <div>
-                                                        <div className="font-medium text-gray-800">{formatTimestamp(a.timestamp)}</div>
-                                                        <div className="text-gray-500">Metode: {a.method} • Score: {a.score ? a.score.toFixed(3) : '-'}</div>
+                                <h3 className="text-lg font-semibold text-gray-900">Tambah Siswa Baru</h3>
+                            </div>
+                            <form onSubmit={addStudent} className="flex flex-col sm:flex-row gap-3">
+                                <input
+                                    value={newName}
+                                    onChange={e => setNewName(e.target.value)}
+                                    placeholder="Masukkan nama siswa baru..."
+                                    className="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors duration-200"
+                                    required
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={!newName.trim()}
+                                    className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95"
+                                >
+                                    <UserPlusIcon className="h-4 w-4 mr-2" />
+                                    Tambahkan
+                                </button>
+                            </form>
+                        </div>
+
+                        {/* Students List */}
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                            {loading ? (
+                                <div className="p-8 text-center">
+                                    <div className="inline-flex items-center space-x-2 text-gray-500">
+                                        <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        <span>Memuat daftar siswa...</span>
+                                    </div>
+                                </div>
+                            ) : filtered.length === 0 ? (
+                                <div className="p-12 text-center">
+                                    <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                        <UserGroupIcon className="h-8 w-8 text-gray-400" />
+                                    </div>
+                                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                        {query.trim() ? 'Tidak ada siswa yang cocok' : 'Belum ada siswa'}
+                                    </h3>
+                                    <p className="text-gray-500 mb-6">
+                                        {query.trim() ? 'Coba ubah kata kunci pencarian' : 'Tambahkan siswa pertama untuk kelas ini'}
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="divide-y divide-gray-200">
+                                    {filtered.slice(0, showAllStudents ? undefined : 10).map((student) => (
+                                        <button
+                                            key={student.id}
+                                            onClick={() => setSelected(student)}
+                                            className={`w-full text-left p-4 hover:bg-gray-50 transition-colors duration-200 flex items-center space-x-4 ${selected?.id === student.id
+                                                    ? 'bg-blue-50 border-r-4 border-blue-500'
+                                                    : ''
+                                                }`}
+                                        >
+                                            <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-white ${selected?.id === student.id
+                                                    ? 'bg-gradient-to-br from-blue-500 to-blue-600'
+                                                    : 'bg-gradient-to-br from-indigo-500 to-indigo-600'
+                                                }`}>
+                                                {initials(student.name)}
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <div className="font-semibold text-gray-900 truncate">{student.name}</div>
+                                                <div className="text-sm text-gray-500">ID: {student.id}</div>
+                                            </div>
+                                            <ChevronRightIcon className={`h-5 w-5 ${selected?.id === student.id ? 'text-blue-500' : 'text-gray-400'
+                                                }`} />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Show More Button */}
+                            {filtered.length > 10 && (
+                                <div className="p-4 bg-gray-50 border-t border-gray-200">
+                                    <button
+                                        onClick={() => setShowAllStudents(s => !s)}
+                                        className="w-full inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors duration-200"
+                                    >
+                                        {showAllStudents ? (
+                                            <>
+                                                <ChevronUpIcon className="h-4 w-4 mr-1" />
+                                                Tampilkan Lebih Sedikit
+                                            </>
+                                        ) : (
+                                            <>
+                                                <ChevronDownIcon className="h-4 w-4 mr-1" />
+                                                Tampilkan Semua ({filtered.length} siswa)
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Right Column: Student Detail */}
+                    <div className="space-y-6">
+                        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+                            {!selected ? (
+                                <div className="text-center py-12">
+                                    <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                        <UserGroupIcon className="h-8 w-8 text-gray-400" />
+                                    </div>
+                                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Pilih Siswa</h3>
+                                    <p className="text-sm text-gray-500">
+                                        Klik salah satu siswa di daftar untuk melihat detail dan mengelola datanya
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="space-y-6">
+                                    {/* Student Profile Card */}
+                                    <div className="text-center pb-6 border-b border-gray-200">
+                                        <div className="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white text-2xl font-bold mb-4">
+                                            {initials(selected.name)}
+                                        </div>
+                                        <h2 className="text-xl font-bold text-gray-900">{selected.name}</h2>
+                                        <p className="text-sm text-gray-500 mt-1">Student ID: {selected.id}</p>
+                                    </div>
+
+                                    {/* Action Buttons */}
+                                    <div className="space-y-3">
+                                        <button
+                                            onClick={() => setEditing(selected)}
+                                            className="w-full inline-flex items-center justify-center px-4 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95"
+                                        >
+                                            <PencilIcon className="h-4 w-4 mr-2" />
+                                            Edit Siswa
+                                        </button>
+                                        <button
+                                            onClick={() => setDeleteId(selected.id)}
+                                            className="w-full inline-flex items-center justify-center px-4 py-3 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95"
+                                        >
+                                            <TrashIcon className="h-4 w-4 mr-2" />
+                                            Hapus Siswa
+                                        </button>
+                                    </div>
+
+                                    {/* Attendance Summary */}
+                                    <div className="pt-6 border-t border-gray-200">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="flex items-center space-x-2">
+                                                <CalendarDaysIcon className="h-5 w-5 text-gray-500" />
+                                                <h4 className="font-semibold text-gray-900">Rekap Kehadiran</h4>
+                                            </div>
+                                            <Link
+                                                to={`/admin/classes/${classId}/attendance?student=${selected?.id}`}
+                                                className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors duration-200"
+                                            >
+                                                <EyeIcon className="h-4 w-4 mr-1" />
+                                                Lihat Semua
+                                            </Link>
+                                        </div>
+
+                                        {attendanceLoading ? (
+                                            <div className="py-4 text-center">
+                                                <div className="inline-flex items-center space-x-2 text-gray-500">
+                                                    <svg className="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                    </svg>
+                                                    <span className="text-sm">Memuat rekap...</span>
+                                                </div>
+                                            </div>
+                                        ) : attendance.length === 0 ? (
+                                            <div className="py-8 text-center">
+                                                <CalendarDaysIcon className="h-8 w-8 text-gray-400 mx-auto mb-2" />
+                                                <p className="text-sm text-gray-500">Belum ada record kehadiran</p>
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {attendance.slice(0, 3).map(a => (
+                                                    <div key={a.id} className="bg-gray-50 rounded-xl p-4">
+                                                        <div className="flex items-start justify-between">
+                                                            <div className="flex-1">
+                                                                <div className="flex items-center space-x-2 mb-1">
+                                                                    <ClockIcon className="h-4 w-4 text-gray-500" />
+                                                                    <span className="font-medium text-sm text-gray-900">
+                                                                        {formatTimestamp(a.timestamp)}
+                                                                    </span>
+                                                                </div>
+                                                                <div className="text-xs text-gray-500">
+                                                                    Metode: {a.method} • Score: {a.score ? a.score.toFixed(3) : '-'}
+                                                                </div>
+                                                            </div>
+                                                            {a.image_path && (
+                                                                <a
+                                                                    href={`${import.meta.env.VITE_API_URL || ''}/${a.image_path}`}
+                                                                    target="_blank"
+                                                                    rel="noreferrer"
+                                                                    className="inline-flex items-center px-2 py-1 text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors duration-200"
+                                                                >
+                                                                    <PhotoIcon className="h-3 w-3 mr-1" />
+                                                                    Lihat
+                                                                </a>
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                    {a.image_path && <a href={`${import.meta.env.VITE_API_URL || ''}/${a.image_path}`} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">Lihat</a>}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                        {attendance.length > 3 && (
-                                            <div className="pt-2 text-right">
-                                                <Link to={`/admin/classes/${classId}/attendance?student=${selected?.id}`} className="text-sm text-blue-600 hover:underline">Lihat semua rekap</Link>
+                                                ))}
+
+                                                {attendance.length > 3 && (
+                                                    <div className="pt-2">
+                                                        <Link
+                                                            to={`/admin/classes/${classId}/attendance?student=${selected?.id}`}
+                                                            className="block w-full text-center py-2 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors duration-200"
+                                                        >
+                                                            Lihat {attendance.length - 3} record lainnya
+                                                        </Link>
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
-                                    </>
-                                )}
-                            </div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
-                    )}
+                    </div>
                 </div>
             </div>
 
-            <DeleteConfirm open={!!deleteId} title="Hapus Siswa" message="Hapus siswa ini dari kelas?" loading={deleteLoading} onConfirm={() => doDelete(deleteId ?? undefined)} onClose={() => setDeleteId(null)} />
-            <EditStudentModal open={!!editing} student={editing} loading={editLoading} onSave={async (name) => {
-                if (!editing) return
-                setEditLoading(true)
-                try {
-                    const updated = await updateStudent(classId, editing.id, name)
-                    setStudents(prev => prev.map(s => s.id === editing.id ? updated : s))
-                    setSelected(updated)
-                    setEditing(null)
-                } catch (err) { console.error(err) } finally { setEditLoading(false) }
-            }} onClose={() => setEditing(null)} />
+            {/* Modals */}
+            <DeleteConfirm
+                open={!!deleteId}
+                title="Hapus Siswa"
+                message="Apakah Anda yakin ingin menghapus siswa ini dari kelas? Tindakan ini tidak dapat dibatalkan."
+                loading={deleteLoading}
+                onConfirm={() => doDelete(deleteId ?? undefined)}
+                onClose={() => setDeleteId(null)}
+            />
+            <EditStudentModal
+                open={!!editing}
+                student={editing}
+                loading={editLoading}
+                onSave={async (name) => {
+                    if (!editing) return
+                    setEditLoading(true)
+                    try {
+                        const updated = await updateStudent(classId, editing.id, name)
+                        setStudents(prev => prev.map(s => s.id === editing.id ? updated : s))
+                        setSelected(updated)
+                        setEditing(null)
+                    } catch (err) { console.error(err) } finally { setEditLoading(false) }
+                }}
+                onClose={() => setEditing(null)}
+            />
         </div>
     )
 }

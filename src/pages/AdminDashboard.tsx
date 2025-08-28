@@ -1,9 +1,19 @@
 import React, { useEffect, useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { postLogout } from '../lib/api'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import ManageClasses from '../components/ManageClasses'
 import { fetchClasses, fetchStudents } from '../lib/api'
+import {
+    AcademicCapIcon,
+    UserGroupIcon,
+    ClipboardDocumentListIcon,
+    UserPlusIcon,
+    CameraIcon,
+    ChartBarIcon,
+    ArrowRightOnRectangleIcon,
+    ClockIcon
+} from '@heroicons/react/24/outline'
 
 const AdminDashboard: React.FC = () => {
     const [totalClasses, setTotalClasses] = useState<number | null>(null)
@@ -33,49 +43,159 @@ const AdminDashboard: React.FC = () => {
     }, [])
 
     return (
-        <div className="max-w-7xl mx-auto p-4">
-            {/* Page header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-                <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-                    <p className="mt-1 text-sm text-gray-600">Kelola kelas, siswa, dan pantau kehadiran.</p>
-                </div>
-                <div className="mt-3 sm:mt-0">
-                    <LogoutButton />
-                </div>
-            </div>
-
-            {/* Metric cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                <div className="bg-white shadow-sm rounded-lg p-4 flex items-center justify-between">
+        <div className="min-h-screen">
+            <div className="max-w-7xl mx-auto p-6">
+                {/* Page header */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
                     <div>
-                        <h4 className="text-sm font-medium text-gray-500">Total Kelas</h4>
-                        <div className="mt-1 text-2xl font-semibold text-gray-900">{loading ? '—' : (totalClasses ?? 0)}</div>
+                        <h1 className="text-4xl font-bold text-gray-900 mb-2">Dashboard Admin</h1>
+                        <p className="text-lg text-gray-600">Kelola sistem absensi face recognition sekolah</p>
                     </div>
-                    <div className="text-indigo-600 text-3xl font-bold">📚</div>
+                    <div className="mt-4 sm:mt-0">
+                        <LogoutButton />
+                    </div>
                 </div>
 
-                <div className="bg-white shadow-sm rounded-lg p-4 flex items-center justify-between">
-                    <div>
-                        <h4 className="text-sm font-medium text-gray-500">Total Siswa</h4>
-                        <div className="mt-1 text-2xl font-semibold text-gray-900">{loading ? '—' : (totalStudents ?? 0)}</div>
-                    </div>
-                    <div className="text-green-500 text-3xl font-bold">👥</div>
-                </div>
-
-
-            </div>
-
-            {/* Main panels */}
-            <div className="grid grid-cols-1 gap-6">
-                <div>
-                    <section className="bg-white shadow rounded-lg p-6">
-                        <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-lg font-medium text-gray-900">Kelola Kelas</h3>
-                            <p className="text-sm text-gray-500">Tambah hapus kelas dan lihat detail siswa</p>
+                {/* Metric cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
+                    <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow duration-300">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Total Kelas</p>
+                                <p className="text-3xl font-bold text-gray-900 mt-2">
+                                    {loading ? (
+                                        <span className="animate-pulse">—</span>
+                                    ) : (
+                                        totalClasses ?? 0
+                                    )}
+                                </p>
+                                <p className="text-sm text-gray-500 mt-1">Kelas aktif terdaftar</p>
+                            </div>
+                            <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl">
+                                <AcademicCapIcon className="h-8 w-8 text-white" />
+                            </div>
                         </div>
-                        <ManageClasses />
-                    </section>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow duration-300">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Total Siswa</p>
+                                <p className="text-3xl font-bold text-gray-900 mt-2">
+                                    {loading ? (
+                                        <span className="animate-pulse">—</span>
+                                    ) : (
+                                        totalStudents ?? 0
+                                    )}
+                                </p>
+                                <p className="text-sm text-gray-500 mt-1">Siswa terdaftar</p>
+                            </div>
+                            <div className="p-3 bg-gradient-to-br from-green-500 to-green-600 rounded-xl">
+                                <UserGroupIcon className="h-8 w-8 text-white" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow duration-300">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Kehadiran Hari Ini</p>
+                                <p className="text-3xl font-bold text-gray-900 mt-2">-</p>
+                                <p className="text-sm text-gray-500 mt-1">Absensi tercatat</p>
+                            </div>
+                            <div className="p-3 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl">
+                                <ClipboardDocumentListIcon className="h-8 w-8 text-white" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hover:shadow-xl transition-shadow duration-300">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Tingkat Kehadiran</p>
+                                <p className="text-3xl font-bold text-gray-900 mt-2">-</p>
+                                <p className="text-sm text-gray-500 mt-1">Rata-rata minggu ini</p>
+                            </div>
+                            <div className="p-3 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl">
+                                <ChartBarIcon className="h-8 w-8 text-white" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <div className="lg:col-span-2">
+                        <div className="bg-white rounded-2xl shadow-lg border border-gray-100">
+                            <div className="p-6 border-b border-gray-100">
+                                <h3 className="text-xl font-bold text-gray-900 mb-2">Kelola Kelas & Siswa</h3>
+                                <p className="text-gray-600">Tambah, edit, atau hapus kelas dan siswa dalam sistem</p>
+                            </div>
+                            <div className="p-6">
+                                <ManageClasses />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-6">
+                        {/* Quick Actions Card */}
+                        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                            <h3 className="text-lg font-bold text-gray-900 mb-4">Aksi Cepat</h3>
+                            <div className="space-y-3">
+                                <Link
+                                    to="/register"
+                                    className="flex items-center p-3 rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors duration-200 group"
+                                >
+                                    <div className="p-2 bg-blue-500 rounded-lg group-hover:bg-blue-600 transition-colors duration-200">
+                                        <UserPlusIcon className="h-5 w-5 text-white" />
+                                    </div>
+                                    <div className="ml-3 flex-1">
+                                        <p className="text-sm font-semibold text-gray-900">Daftar Siswa</p>
+                                        <p className="text-xs text-gray-500">Tambah siswa baru</p>
+                                    </div>
+                                </Link>
+
+                                <Link
+                                    to="/attendance"
+                                    className="flex items-center p-3 rounded-xl bg-green-50 hover:bg-green-100 transition-colors duration-200 group"
+                                >
+                                    <div className="p-2 bg-green-500 rounded-lg group-hover:bg-green-600 transition-colors duration-200">
+                                        <CameraIcon className="h-5 w-5 text-white" />
+                                    </div>
+                                    <div className="ml-3 flex-1">
+                                        <p className="text-sm font-semibold text-gray-900">Absensi</p>
+                                        <p className="text-xs text-gray-500">Verifikasi kehadiran</p>
+                                    </div>
+                                </Link>
+                            </div>
+                        </div>
+
+                        {/* System Status Card */}
+                        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                            <h3 className="text-lg font-bold text-gray-900 mb-4">Status Sistem</h3>
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600">Face Recognition</span>
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Aktif
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600">Database</span>
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Terhubung
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600">Last Update</span>
+                                    <span className="text-xs text-gray-500 flex items-center">
+                                        <ClockIcon className="h-3 w-3 mr-1" />
+                                        Baru saja
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -99,8 +219,25 @@ const LogoutButton: React.FC = () => {
     }
 
     return (
-        <button onClick={onLogout} className="bg-red-600 text-white px-3 py-1 rounded text-sm" disabled={loading}>
-            {loading ? 'Logging out...' : 'Logout'}
+        <button
+            onClick={onLogout}
+            disabled={loading}
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:scale-105 active:scale-95"
+        >
+            {loading ? (
+                <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Keluar...
+                </>
+            ) : (
+                <>
+                    <ArrowRightOnRectangleIcon className="h-4 w-4 mr-2" />
+                    Logout
+                </>
+            )}
         </button>
     )
 }

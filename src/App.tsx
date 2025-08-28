@@ -1,6 +1,7 @@
 import React from 'react'
 import './App.css'
 import { AuthProvider } from './lib/auth'
+import Home from './pages/Home'
 import Register from './pages/Register'
 import Attendance from './pages/Attendance'
 import Login from './pages/Login'
@@ -17,7 +18,7 @@ const App: React.FC = () => {
       <BrowserRouter>
         <Layout>
           <Routes>
-            <Route path="/" element={<div><h2>Face Attendance (demo)</h2><p>Use the top navigation to open Register, Attendance, or Admin pages.</p></div>} />
+            <Route path="/" element={<Home />} />
             <Route path="/register" element={<Register />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/login" element={<Login />} />
