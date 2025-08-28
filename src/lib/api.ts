@@ -101,4 +101,12 @@ export async function updateStudent(classId: number, studentId: number, name: st
     return res.json()
 }
 
+export async function postLogout() {
+    const res = await fetch(`${API_URL}/api/auth/logout`, {
+        method: 'POST',
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
 export default { postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, createClass, deleteClass, updateClass, createStudent, deleteStudent, updateStudent };

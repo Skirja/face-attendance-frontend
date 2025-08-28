@@ -1,4 +1,6 @@
 import React, { useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../lib/auth'
 
 const JWT_KEY = import.meta.env.VITE_JWT_STORAGE_KEY || 'jwt_token'
 
@@ -7,20 +9,58 @@ const Login: React.FC = () => {
     const [password, setPassword] = useState('')
     const [message, setMessage] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
+    const { setToken } = useAuth()
+    const navigate = useNavigate()
+    const location = useLocation()
+    const from = (location.state as any)?.from?.pathname || '/admin'
 
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()
         setMessage(null)
         setLoading(true)
-        // Simulate async login flow (replace with real API call later)
-        await new Promise(r => setTimeout(r, 600))
-        if (username === 'admin' && password === 'admin') {
-            try {
-                localStorage.setItem(JWT_KEY, 'dev-token-admin')
-            } catch { }
-            setMessage('Berhasil login sebagai admin (token dev disimpan)')
-        } else {
-            setMessage('Kredensial salah — gunakan admin / admin untuk dev')
+
+        // Call backend login if API_URL configured, otherwise fallback to dev behavior
+        const API_URL = import.meta.env.VITE_API_URL || import.meta.env.REACT_APP_API_URL || ''
+        try {
+            if (API_URL) {
+                const FRONTEND_TOKEN = import.meta.env.VITE_FRONTEND_TOKEN || import.meta.env.REACT_APP_FRONTEND_TOKEN || ''
+                const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+                if (FRONTEND_TOKEN) headers['X-FRONTEND-TOKEN'] = FRONTEND_TOKEN
+                const res = await fetch(`${API_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ username, password }),
+                })
+                const body = await res.json()
+                if (!res.ok) {
+                    setMessage(body.error || 'Login gagal')
+                    setLoading(false)
+                    return
+                }
+                const token = body.access_token || body.accessToken || body.token || body.accessToken
+                if (token) {
+                    try { localStorage.setItem(JWT_KEY, token) } catch { }
+                    setToken(token)
+                    navigate(from, { replace: true })
+                    return
+                } else {
+                    setMessage('Login tidak mengembalikan token')
+                    setLoading(false)
+                    return
+                }
+            } else {
+                // fallback dev behavior
+                await new Promise(r => setTimeout(r, 400))
+                if (username === 'admin' && password === 'admin') {
+                    try { localStorage.setItem(JWT_KEY, 'dev-token-admin') } catch { }
+                    setToken('dev-token-admin')
+                    navigate(from, { replace: true })
+                    return
+                }
+                setMessage('Kredensial salah — gunakan admin / admin untuk dev')
+            }
+        } catch (err: any) {
+            setMessage(err?.message || 'Gagal menghubungi server')
         }
         setLoading(false)
     }

@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react'
+import { useAuth } from '../lib/auth'
+import { postLogout } from '../lib/api'
+import { useNavigate } from 'react-router-dom'
 import ManageClasses from '../components/ManageClasses'
 import { fetchClasses, fetchStudents } from '../lib/api'
 
@@ -37,6 +40,9 @@ const AdminDashboard: React.FC = () => {
                     <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
                     <p className="mt-1 text-sm text-gray-600">Kelola kelas, siswa, dan pantau kehadiran.</p>
                 </div>
+                <div className="mt-3 sm:mt-0">
+                    <LogoutButton />
+                </div>
             </div>
 
             {/* Metric cards */}
@@ -73,6 +79,29 @@ const AdminDashboard: React.FC = () => {
                 </div>
             </div>
         </div>
+    )
+}
+
+const LogoutButton: React.FC = () => {
+    const { setToken } = useAuth()
+    const navigate = useNavigate()
+    const [loading, setLoading] = useState(false)
+
+    const onLogout = async () => {
+        setLoading(true)
+        try {
+            await postLogout()
+        } catch { }
+        try { localStorage.removeItem(import.meta.env.VITE_JWT_STORAGE_KEY || 'jwt_token') } catch { }
+        setToken(null)
+        setLoading(false)
+        navigate('/login', { replace: true })
+    }
+
+    return (
+        <button onClick={onLogout} className="bg-red-600 text-white px-3 py-1 rounded text-sm" disabled={loading}>
+            {loading ? 'Logging out...' : 'Logout'}
+        </button>
     )
 }
 

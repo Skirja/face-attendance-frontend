@@ -6,6 +6,7 @@ import Attendance from './pages/Attendance'
 import Login from './pages/Login'
 import AdminDashboard from './pages/AdminDashboard'
 import ClassDetail from './pages/ClassDetail'
+import RequireAuth from './components/RequireAuth'
 import Layout from './components/Layout'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 
@@ -19,8 +20,8 @@ const App: React.FC = () => {
             <Route path="/register" element={<Register />} />
             <Route path="/attendance" element={<Attendance />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/classes/:id" element={<ClassDetail />} />
+            <Route path="/admin" element={<RequireAuth><AdminDashboard /></RequireAuth>} />
+            <Route path="/admin/classes/:id" element={<RequireAuth><ClassDetail /></RequireAuth>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>
