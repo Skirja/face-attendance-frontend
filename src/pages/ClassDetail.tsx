@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { fetchStudents, createStudent, deleteStudent, updateStudent } from '../lib/api'
+import { fetchStudents, fetchStudentAttendance, createStudent, deleteStudent, updateStudent } from '../lib/api'
 import DeleteConfirm from '../components/DeleteConfirm'
 import EditStudentModal from '../components/EditStudentModal'
 
@@ -21,6 +21,18 @@ const ClassDetail: React.FC = () => {
     const [editing, setEditing] = useState<Student | null>(null)
     const [editLoading, setEditLoading] = useState(false)
     const [showAllStudents, setShowAllStudents] = useState(false)
+    const [attendance, setAttendance] = useState<any[]>([])
+    const [attendanceLoading, setAttendanceLoading] = useState(false)
+
+    const formatTimestamp = (ts?: string | null) => {
+        if (!ts) return '-'
+        let s = ts
+        if (!/[zZ]|[+\-]\d{2}(:\d{2})?$/.test(s)) s = s + 'Z'
+        const d = new Date(s)
+        try {
+            return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', hour12: false, timeZone: 'Asia/Jakarta' }).format(d)
+        } catch (e) { return d.toLocaleString('id-ID') }
+    }
 
     const load = async () => {
         if (!classId) return
@@ -40,11 +52,34 @@ const ClassDetail: React.FC = () => {
     useEffect(() => { load() }, [classId])
 
     useEffect(() => {
+        // keep selected in sync if exists
         if (selected) {
             const still = students.find(s => s.id === selected.id) || null
             setSelected(still)
         }
     }, [students])
+
+    // load attendance when selection changes
+    useEffect(() => {
+        if (!selected) {
+            setAttendance([])
+            return
+        }
+        let cancelled = false
+            ; (async () => {
+                setAttendanceLoading(true)
+                try {
+                    const data = await fetchStudentAttendance(classId, selected.id)
+                    if (!cancelled) setAttendance(Array.isArray(data) ? data : [])
+                } catch (err) {
+                    console.error(err)
+                    if (!cancelled) setAttendance([])
+                } finally {
+                    if (!cancelled) setAttendanceLoading(false)
+                }
+            })()
+        return () => { cancelled = true }
+    }, [selected])
 
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase()
@@ -145,6 +180,35 @@ const ClassDetail: React.FC = () => {
                                 <button onClick={() => setEditing(selected)} className="w-full text-left px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">Edit Siswa</button>
                                 <button onClick={() => setDeleteId(selected.id)} className="w-full text-left px-4 py-2 rounded bg-red-600 text-white hover:bg-red-700">Hapus Siswa</button>
                                 <Link to="/admin/classes" className="block text-center text-sm text-gray-600 hover:underline">Kembali ke daftar kelas</Link>
+                            </div>
+
+                            <div className="mt-6">
+                                <div className="flex items-center justify-between">
+                                    <h4 className="text-sm font-medium text-gray-700">Rekap Kehadiran</h4>
+                                    <Link to={`/admin/classes/${classId}/attendance?student=${selected?.id}`} className="text-sm text-blue-600 hover:underline">Lihat semua rekap</Link>
+                                </div>
+                                {attendanceLoading && <div className="text-sm text-gray-500 py-2">Memuat rekap...</div>}
+                                {!attendanceLoading && attendance.length === 0 && <div className="text-sm text-gray-500 py-2">Belum ada record kehadiran.</div>}
+                                {!attendanceLoading && attendance.length > 0 && (
+                                    <>
+                                        <ul className="mt-2 divide-y">
+                                            {attendance.slice(0, 3).map(a => (
+                                                <li key={a.id} className="py-2 flex items-center justify-between text-sm">
+                                                    <div>
+                                                        <div className="font-medium text-gray-800">{formatTimestamp(a.timestamp)}</div>
+                                                        <div className="text-gray-500">Metode: {a.method} • Score: {a.score ? a.score.toFixed(3) : '-'}</div>
+                                                    </div>
+                                                    {a.image_path && <a href={`${import.meta.env.VITE_API_URL || ''}/${a.image_path}`} target="_blank" rel="noreferrer" className="text-xs text-blue-600 hover:underline">Lihat</a>}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                        {attendance.length > 3 && (
+                                            <div className="pt-2 text-right">
+                                                <Link to={`/admin/classes/${classId}/attendance?student=${selected?.id}`} className="text-sm text-blue-600 hover:underline">Lihat semua rekap</Link>
+                                            </div>
+                                        )}
+                                    </>
+                                )}
                             </div>
                         </div>
                     )}

@@ -49,6 +49,11 @@ export async function fetchStudents(classId: number) {
     return res.json()
 }
 
+export async function fetchStudentAttendance(classId: number, studentId: number) {
+    const res = await fetch(`${API_URL}/api/users/classes/${classId}/students/${studentId}/attendance`, { headers: buildHeaders() })
+    return res.json()
+}
+
 export async function createClass(name: string) {
     const res = await fetch(`${API_URL}/api/users/classes`, {
         method: 'POST',
@@ -109,4 +114,4 @@ export async function postLogout() {
     return res.json()
 }
 
-export default { postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, createClass, deleteClass, updateClass, createStudent, deleteStudent, updateStudent };
+export default { postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, fetchStudentAttendance, createClass, deleteClass, updateClass, createStudent, deleteStudent, updateStudent };
