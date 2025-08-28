@@ -3,6 +3,7 @@ import { useAuth } from '../lib/auth'
 import { postLogout } from '../lib/api'
 import { useNavigate, Link } from 'react-router-dom'
 import ManageClasses from '../components/ManageClasses'
+import AcademicYearSelector from '../components/AcademicYearSelector'
 import { fetchClasses, fetchStudents } from '../lib/api'
 import {
     AcademicCapIcon,
@@ -12,10 +13,14 @@ import {
     CameraIcon,
     ChartBarIcon,
     ArrowRightOnRectangleIcon,
-    ClockIcon
+    ClockIcon,
+    CalendarDaysIcon,
+    ArrowTrendingUpIcon,
+    DocumentChartBarIcon,
 } from '@heroicons/react/24/outline'
 
 const AdminDashboard: React.FC = () => {
+    const navigate = useNavigate()
     const [totalClasses, setTotalClasses] = useState<number | null>(null)
     const [totalStudents, setTotalStudents] = useState<number | null>(null)
     const [loading, setLoading] = useState(true)
@@ -53,6 +58,17 @@ const AdminDashboard: React.FC = () => {
                     </div>
                     <div className="mt-4 sm:mt-0">
                         <LogoutButton />
+                    </div>
+                </div>
+
+                {/* Academic Year Selector */}
+                <div className="mb-8">
+                    <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                        <h3 className="text-lg font-bold text-gray-900 mb-4">Tahun Akademik Aktif</h3>
+                        <AcademicYearSelector
+                            showCreateButton={true}
+                            onCreateClick={() => navigate('/admin/academic-years')}
+                        />
                     </div>
                 </div>
 
@@ -165,6 +181,45 @@ const AdminDashboard: React.FC = () => {
                                     <div className="ml-3 flex-1">
                                         <p className="text-sm font-semibold text-gray-900">Absensi</p>
                                         <p className="text-xs text-gray-500">Verifikasi kehadiran</p>
+                                    </div>
+                                </Link>
+
+                                <Link
+                                    to="/admin/academic-years"
+                                    className="flex items-center p-3 rounded-xl bg-purple-50 hover:bg-purple-100 transition-colors duration-200 group"
+                                >
+                                    <div className="p-2 bg-purple-500 rounded-lg group-hover:bg-purple-600 transition-colors duration-200">
+                                        <CalendarDaysIcon className="h-5 w-5 text-white" />
+                                    </div>
+                                    <div className="ml-3 flex-1">
+                                        <p className="text-sm font-semibold text-gray-900">Tahun Akademik</p>
+                                        <p className="text-xs text-gray-500">Kelola tahun akademik</p>
+                                    </div>
+                                </Link>
+
+                                <Link
+                                    to="/admin/promotion"
+                                    className="flex items-center p-3 rounded-xl bg-orange-50 hover:bg-orange-100 transition-colors duration-200 group"
+                                >
+                                    <div className="p-2 bg-orange-500 rounded-lg group-hover:bg-orange-600 transition-colors duration-200">
+                                        <ArrowTrendingUpIcon className="h-5 w-5 text-white" />
+                                    </div>
+                                    <div className="ml-3 flex-1">
+                                        <p className="text-sm font-semibold text-gray-900">Promosi Siswa</p>
+                                        <p className="text-xs text-gray-500">Kelola kenaikan kelas</p>
+                                    </div>
+                                </Link>
+
+                                <Link
+                                    to="/admin/reports"
+                                    className="flex items-center p-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 transition-colors duration-200 group"
+                                >
+                                    <div className="p-2 bg-indigo-500 rounded-lg group-hover:bg-indigo-600 transition-colors duration-200">
+                                        <DocumentChartBarIcon className="h-5 w-5 text-white" />
+                                    </div>
+                                    <div className="ml-3 flex-1">
+                                        <p className="text-sm font-semibold text-gray-900">Laporan</p>
+                                        <p className="text-xs text-gray-500">Laporan kehadiran</p>
                                     </div>
                                 </Link>
                             </div>

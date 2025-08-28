@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import CameraCapture, { type CameraCaptureHandle } from '../components/CameraCapture';
+import AcademicYearSelector from '../components/AcademicYearSelector';
 import { postRegister, fetchClasses, fetchStudents } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
@@ -9,7 +10,8 @@ import {
     CheckCircleIcon,
     UserCircleIcon,
     AcademicCapIcon,
-    ClipboardDocumentIcon
+    ClipboardDocumentIcon,
+    CalendarDaysIcon
 } from '@heroicons/react/24/outline';
 
 const Register: React.FC = () => {
@@ -21,6 +23,7 @@ const Register: React.FC = () => {
     const [students, setStudents] = useState<{ id: number, name: string }[]>([]);
     const [selectedClass, setSelectedClass] = useState<number | string>('');
     const [selectedStudent, setSelectedStudent] = useState<number | string>('');
+    const [activeAcademicYear, setActiveAcademicYear] = useState<any>(null);
 
     const [previewFile, setPreviewFile] = useState<Blob | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -121,6 +124,35 @@ const Register: React.FC = () => {
                     <p className="text-lg text-gray-600 max-w-2xl mx-auto">
                         Daftarkan foto siswa untuk enrollment wajah. Gunakan kamera atau unggah foto dengan kualitas yang baik.
                     </p>
+                </div>
+
+                {/* Academic Year Context */}
+                <div className="mb-8">
+                    <div className="bg-white/70 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-6">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                                <CalendarDaysIcon className="h-6 w-6 text-blue-500" />
+                                <div>
+                                    <h3 className="text-lg font-semibold text-gray-900">Tahun Akademik Aktif</h3>
+                                    <p className="text-sm text-gray-600">Siswa akan didaftarkan untuk tahun akademik ini</p>
+                                </div>
+                            </div>
+                            <div className="max-w-md">
+                                <AcademicYearSelector
+                                    compact={true}
+                                    onYearChange={setActiveAcademicYear}
+                                    className="text-right"
+                                />
+                            </div>
+                        </div>
+                        {!activeAcademicYear && (
+                            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                                <p className="text-sm text-yellow-800">
+                                    ⚠️ Belum ada tahun akademik aktif. Silakan hubungi administrator untuk mengaktifkan tahun akademik.
+                                </p>
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -300,8 +332,8 @@ const Register: React.FC = () => {
                             {/* Message Display */}
                             {message && (
                                 <div className={`mt-4 p-4 rounded-xl border ${message.includes('berhasil')
-                                        ? 'bg-green-50 border-green-200 text-green-800'
-                                        : 'bg-red-50 border-red-200 text-red-800'
+                                    ? 'bg-green-50 border-green-200 text-green-800'
+                                    : 'bg-red-50 border-red-200 text-red-800'
                                     }`}>
                                     <div className="flex items-start gap-3">
                                         {message.includes('berhasil') ? (

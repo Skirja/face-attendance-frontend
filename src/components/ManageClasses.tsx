@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { fetchClasses, fetchStudents, createClass, deleteClass, updateClass } from '../lib/api'
+import { fetchClasses, fetchStudents, createClass, deleteClass, updateClass, fetchAcademicYears } from '../lib/api'
 import { Link } from 'react-router-dom'
 import DeleteConfirm from './DeleteConfirm'
 import {
@@ -11,14 +11,23 @@ import {
     AcademicCapIcon,
     UserGroupIcon,
     ChevronDownIcon,
-    ChevronUpIcon
+    ChevronUpIcon,
+    CalendarDaysIcon
 } from '@heroicons/react/24/outline'
 
 type Kelas = { id: number; name: string }
-type KelasWithCount = Kelas & { studentCount?: number }
+type KelasWithCount = Kelas & { studentCount?: number; activeStudentCount?: number }
+
+interface AcademicYear {
+    id: number
+    name: string
+    is_active: boolean
+}
 
 const ManageClasses: React.FC = () => {
     const [classes, setClasses] = useState<KelasWithCount[]>([])
+    const [academicYears, setAcademicYears] = useState<AcademicYear[]>([])
+    const [selectedAcademicYear, setSelectedAcademicYear] = useState<number | null>(null)
     const [showModal, setShowModal] = useState(false)
     const [name, setName] = useState('')
     const [editingId, setEditingId] = useState<number | null>(null)
@@ -31,14 +40,32 @@ const ManageClasses: React.FC = () => {
     const load = async () => {
         setLoading(true)
         try {
-            const data = await fetchClasses()
-            const cls: KelasWithCount[] = Array.isArray(data) ? data : []
+            const [classesData, academicYearsData] = await Promise.all([
+                fetchClasses(),
+                fetchAcademicYears()
+            ])
+
+            const cls: KelasWithCount[] = Array.isArray(classesData) ? classesData : []
+            setAcademicYears(academicYearsData || [])
+
+            // Set default academic year to active one
+            const activeYear = academicYearsData?.find((year: AcademicYear) => year.is_active)
+            if (activeYear && !selectedAcademicYear) {
+                setSelectedAcademicYear(activeYear.id)
+            }
+
+            // Get student counts for current academic year
             await Promise.all(cls.map(async (c) => {
                 try {
                     const students = await fetchStudents(c.id)
                     c.studentCount = Array.isArray(students) ? students.length : 0
+
+                    // TODO: Implement API to get enrolled students count for specific academic year
+                    // For now, using total count as active count
+                    c.activeStudentCount = c.studentCount
                 } catch {
                     c.studentCount = 0
+                    c.activeStudentCount = 0
                 }
             }))
             setClasses(cls)
@@ -117,6 +144,33 @@ const ManageClasses: React.FC = () => {
                 </button>
             </div>
 
+            {/* Academic Year Selector */}
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+                <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-2">
+                        <CalendarDaysIcon className="h-5 w-5 text-blue-600" />
+                        <span className="text-sm font-medium text-gray-700">Tahun Akademik:</span>
+                    </div>
+                    <select
+                        value={selectedAcademicYear || ''}
+                        onChange={(e) => setSelectedAcademicYear(Number(e.target.value) || null)}
+                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    >
+                        <option value="">Semua Tahun</option>
+                        {academicYears.map(year => (
+                            <option key={year.id} value={year.id}>
+                                {year.name} {year.is_active ? '(Aktif)' : ''}
+                            </option>
+                        ))}
+                    </select>
+                    {selectedAcademicYear && (
+                        <span className="text-xs text-gray-500">
+                            Menampilkan siswa aktif untuk tahun akademik terpilih
+                        </span>
+                    )}
+                </div>
+            </div>
+
             {/* Search and Stats Bar */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -138,7 +192,12 @@ const ManageClasses: React.FC = () => {
                         </div>
                         <div className="flex items-center space-x-2 text-gray-600">
                             <UserGroupIcon className="h-4 w-4" />
-                            <span className="font-medium">{classes.reduce((total, c) => total + (c.studentCount || 0), 0)} Siswa</span>
+                            <span className="font-medium">
+                                {selectedAcademicYear
+                                    ? classes.reduce((total, c) => total + (c.activeStudentCount || 0), 0)
+                                    : classes.reduce((total, c) => total + (c.studentCount || 0), 0)
+                                } Siswa {selectedAcademicYear ? 'Aktif' : 'Total'}
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -182,7 +241,7 @@ const ManageClasses: React.FC = () => {
                                             Kelas
                                         </th>
                                         <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                            Jumlah Siswa
+                                            {selectedAcademicYear ? 'Siswa Aktif' : 'Total Siswa'}
                                         </th>
                                         <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
                                             Aksi
@@ -211,8 +270,12 @@ const ManageClasses: React.FC = () => {
                                                         <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full">
                                                             <UserGroupIcon className="h-4 w-4 text-green-600" />
                                                         </div>
-                                                        <span className="text-sm font-medium text-gray-900">{c.studentCount ?? '—'}</span>
-                                                        <span className="text-xs text-gray-500">siswa</span>
+                                                        <span className="text-sm font-medium text-gray-900">
+                                                            {selectedAcademicYear ? (c.activeStudentCount ?? '—') : (c.studentCount ?? '—')}
+                                                        </span>
+                                                        <span className="text-xs text-gray-500">
+                                                            {selectedAcademicYear ? 'aktif' : 'siswa'}
+                                                        </span>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 whitespace-nowrap text-right">
@@ -265,7 +328,12 @@ const ManageClasses: React.FC = () => {
                                             </div>
                                             <div className="flex items-center space-x-2 text-sm">
                                                 <UserGroupIcon className="h-4 w-4 text-green-600" />
-                                                <span className="font-medium text-gray-900">{c.studentCount ?? '—'}</span>
+                                                <span className="font-medium text-gray-900">
+                                                    {selectedAcademicYear ? (c.activeStudentCount ?? '—') : (c.studentCount ?? '—')}
+                                                </span>
+                                                <span className="text-xs text-gray-500">
+                                                    {selectedAcademicYear ? 'aktif' : 'siswa'}
+                                                </span>
                                             </div>
                                         </div>
                                         <div className="flex space-x-2">

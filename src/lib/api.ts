@@ -114,4 +114,137 @@ export async function postLogout() {
     return res.json()
 }
 
-export default { postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, fetchStudentAttendance, createClass, deleteClass, updateClass, createStudent, deleteStudent, updateStudent };
+// Academic Year API Functions
+export async function fetchAcademicYears() {
+    const res = await fetch(`${API_URL}/api/academic/academic-years`, {
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export async function createAcademicYear(name: string) {
+    // Auto-generate start_date and end_date from name (e.g., "2025/2026")
+    const [startYear, endYear] = name.split('/').map(y => parseInt(y))
+    const start_date = `${startYear}-07-01` // July 1st start
+    const end_date = `${endYear}-06-30`     // June 30th end
+
+    const res = await fetch(`${API_URL}/api/academic/academic-years`, {
+        method: 'POST',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify({ name, start_date, end_date }),
+    })
+    return res.json()
+}
+
+export async function updateAcademicYear(id: number, name: string) {
+    const res = await fetch(`${API_URL}/api/academic/academic-years/${id}`, {
+        method: 'PUT',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify({ name }),
+    })
+    return res.json()
+}
+
+export async function deleteAcademicYear(id: number) {
+    const res = await fetch(`${API_URL}/api/academic/academic-years/${id}`, {
+        method: 'DELETE',
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export async function activateAcademicYear(id: number) {
+    const res = await fetch(`${API_URL}/api/academic/academic-years/${id}/activate`, {
+        method: 'POST',
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+// Promotion API Functions
+export async function fetchPromotionCandidates(academicYearId?: number) {
+    const url = academicYearId
+        ? `${API_URL}/api/promotion/candidates?academic_year_id=${academicYearId}`
+        : `${API_URL}/api/promotion/candidates`
+    const res = await fetch(url, {
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export async function promoteStudent(studentId: number, targetClassId: number, academicYearId?: number) {
+    const body: any = { target_class_id: targetClassId }
+    if (academicYearId) body.academic_year_id = academicYearId
+
+    const res = await fetch(`${API_URL}/api/promotion/promote/${studentId}`, {
+        method: 'POST',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify(body),
+    })
+    return res.json()
+}
+
+export async function bulkPromoteClass(sourceClassId: number, targetClassId: number, academicYearId?: number) {
+    const body: any = { source_class_id: sourceClassId, target_class_id: targetClassId }
+    if (academicYearId) body.academic_year_id = academicYearId
+
+    const res = await fetch(`${API_URL}/api/promotion/bulk-promote`, {
+        method: 'POST',
+        headers: { ...buildHeaders({ 'Content-Type': 'application/json' }) },
+        body: JSON.stringify(body),
+    })
+    return res.json()
+}
+
+// Reports API Functions
+export async function fetchStudentHistory(studentId: number) {
+    const res = await fetch(`${API_URL}/api/reports/students/${studentId}/attendance-history`, {
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export async function fetchClassSummary(classId: number, academicYearId?: number) {
+    const url = academicYearId
+        ? `${API_URL}/api/reports/class/${classId}/summary?academic_year_id=${academicYearId}`
+        : `${API_URL}/api/reports/class/${classId}/summary`
+    const res = await fetch(url, {
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export async function fetchAttendanceReport(params: {
+    academicYearId?: number,
+    classId?: number,
+    studentId?: number,
+    startDate?: string,
+    endDate?: string
+}) {
+    const searchParams = new URLSearchParams()
+    if (params.academicYearId) searchParams.append('academic_year_id', params.academicYearId.toString())
+    if (params.classId) searchParams.append('class_id', params.classId.toString())
+    if (params.studentId) searchParams.append('student_id', params.studentId.toString())
+    if (params.startDate) searchParams.append('start_date', params.startDate)
+    if (params.endDate) searchParams.append('end_date', params.endDate)
+
+    const res = await fetch(`${API_URL}/api/reports/attendance?${searchParams.toString()}`, {
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export async function fetchEnrollmentTimeline() {
+    const res = await fetch(`${API_URL}/api/reports/enrollment-timeline`, {
+        headers: buildHeaders(),
+    })
+    return res.json()
+}
+
+export default {
+    postRegister, postVerify, fetchUsers, fetchClasses, fetchStudents, fetchStudentAttendance,
+    createClass, deleteClass, updateClass, createStudent, deleteStudent, updateStudent,
+    fetchAcademicYears, createAcademicYear, updateAcademicYear, deleteAcademicYear, activateAcademicYear,
+    fetchPromotionCandidates, promoteStudent, bulkPromoteClass,
+    fetchStudentHistory, fetchClassSummary, fetchAttendanceReport, fetchEnrollmentTimeline
+};

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { fetchStudents, fetchStudentAttendance, createStudent, deleteStudent, updateStudent } from '../lib/api'
 import DeleteConfirm from '../components/DeleteConfirm'
 import EditStudentModal from '../components/EditStudentModal'
+import StudentHistoryModal from '../components/StudentHistoryModal'
 import {
     UserGroupIcon,
     MagnifyingGlassIcon,
@@ -16,7 +17,8 @@ import {
     ClockIcon,
     PhotoIcon,
     ArrowLeftIcon,
-    EyeIcon
+    EyeIcon,
+    DocumentTextIcon
 } from '@heroicons/react/24/outline'
 
 type Student = { id: number, name: string }
@@ -38,6 +40,9 @@ const ClassDetail: React.FC = () => {
     const [showAllStudents, setShowAllStudents] = useState(false)
     const [attendance, setAttendance] = useState<any[]>([])
     const [attendanceLoading, setAttendanceLoading] = useState(false)
+    const [showHistoryModal, setShowHistoryModal] = useState(false)
+    const [historyStudentId, setHistoryStudentId] = useState<number | null>(null)
+    const [historyStudentName, setHistoryStudentName] = useState<string>('')
 
     const formatTimestamp = (ts?: string | null) => {
         if (!ts) return '-'
@@ -249,13 +254,13 @@ const ClassDetail: React.FC = () => {
                                             key={student.id}
                                             onClick={() => setSelected(student)}
                                             className={`w-full text-left p-4 hover:bg-gray-50 transition-colors duration-200 flex items-center space-x-4 ${selected?.id === student.id
-                                                    ? 'bg-blue-50 border-r-4 border-blue-500'
-                                                    : ''
+                                                ? 'bg-blue-50 border-r-4 border-blue-500'
+                                                : ''
                                                 }`}
                                         >
                                             <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-white ${selected?.id === student.id
-                                                    ? 'bg-gradient-to-br from-blue-500 to-blue-600'
-                                                    : 'bg-gradient-to-br from-indigo-500 to-indigo-600'
+                                                ? 'bg-gradient-to-br from-blue-500 to-blue-600'
+                                                : 'bg-gradient-to-br from-indigo-500 to-indigo-600'
                                                 }`}>
                                                 {initials(student.name)}
                                             </div>
@@ -320,6 +325,17 @@ const ClassDetail: React.FC = () => {
 
                                     {/* Action Buttons */}
                                     <div className="space-y-3">
+                                        <button
+                                            onClick={() => {
+                                                setHistoryStudentId(selected.id)
+                                                setHistoryStudentName(selected.name)
+                                                setShowHistoryModal(true)
+                                            }}
+                                            className="w-full inline-flex items-center justify-center px-4 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95"
+                                        >
+                                            <DocumentTextIcon className="h-4 w-4 mr-2" />
+                                            Lihat Riwayat
+                                        </button>
                                         <button
                                             onClick={() => setEditing(selected)}
                                             className="w-full inline-flex items-center justify-center px-4 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 active:scale-95"
@@ -442,6 +458,18 @@ const ClassDetail: React.FC = () => {
                     } catch (err) { console.error(err) } finally { setEditLoading(false) }
                 }}
                 onClose={() => setEditing(null)}
+            />
+
+            {/* Student History Modal */}
+            <StudentHistoryModal
+                isOpen={showHistoryModal}
+                onClose={() => {
+                    setShowHistoryModal(false)
+                    setHistoryStudentId(null)
+                    setHistoryStudentName('')
+                }}
+                studentId={historyStudentId}
+                studentName={historyStudentName}
             />
         </div>
     )

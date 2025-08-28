@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import CameraCapture from '../components/CameraCapture';
+import AcademicYearSelector from '../components/AcademicYearSelector';
 import { postVerify } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import {
@@ -10,7 +11,8 @@ import {
     UserIcon,
     AcademicCapIcon,
     TrashIcon,
-    PhotoIcon
+    PhotoIcon,
+    CalendarDaysIcon
 } from '@heroicons/react/24/outline';
 
 const Attendance: React.FC = () => {
@@ -18,6 +20,7 @@ const Attendance: React.FC = () => {
     const [result, setResult] = useState<any>(null);
     const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [activeAcademicYear, setActiveAcademicYear] = useState<any>(null);
     useAuth();
 
     const doVerify = async () => {
@@ -62,6 +65,35 @@ const Attendance: React.FC = () => {
                     <p className="text-lg text-gray-600 max-w-2xl mx-auto">
                         Ambil foto untuk verifikasi kehadiran siswa secara otomatis menggunakan teknologi face recognition.
                     </p>
+                </div>
+
+                {/* Academic Year Context */}
+                <div className="mb-8">
+                    <div className="bg-white/70 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-6">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                                <CalendarDaysIcon className="h-6 w-6 text-green-500" />
+                                <div>
+                                    <h3 className="text-lg font-semibold text-gray-900">Tahun Akademik Aktif</h3>
+                                    <p className="text-sm text-gray-600">Kehadiran akan dicatat untuk tahun akademik ini</p>
+                                </div>
+                            </div>
+                            <div className="max-w-md">
+                                <AcademicYearSelector
+                                    compact={true}
+                                    onYearChange={setActiveAcademicYear}
+                                    className="text-right"
+                                />
+                            </div>
+                        </div>
+                        {!activeAcademicYear && (
+                            <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                                <p className="text-sm text-yellow-800">
+                                    ⚠️ Belum ada tahun akademik aktif. Verifikasi kehadiran tidak dapat dilakukan.
+                                </p>
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -220,6 +252,12 @@ const Attendance: React.FC = () => {
                                                             <div className="flex items-center gap-1">
                                                                 <AcademicCapIcon className="h-4 w-4" />
                                                                 {result.kelas_name}
+                                                            </div>
+                                                        )}
+                                                        {activeAcademicYear && (
+                                                            <div className="flex items-center gap-1">
+                                                                <CalendarDaysIcon className="h-4 w-4" />
+                                                                {activeAcademicYear.name}
                                                             </div>
                                                         )}
                                                     </div>
